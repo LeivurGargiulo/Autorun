@@ -1,5 +1,4 @@
 plugins {
-	id "com.hypherionmc.modutils.modpublisher" version "${modpublisher_version}"
 	id "net.fabricmc.fabric-loom" version "${loom_version}"
 	id "maven-publish"
 }
@@ -12,7 +11,6 @@ base {
 }
 
 repositories {
-	maven { url "https://maven.shedaniel.me/" }
 	maven { url "https://maven.terraformersmc.com/" }
 }
 
@@ -29,10 +27,13 @@ dependencies {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
 
-	// Cloth Config
-	api("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_version}") {
-		exclude(group: "net.fabricmc.fabric-api")
-	}
+	// LeivurUI: shared GUI library. Release jar in libs/, not committed; see README.
+	compileOnly files("libs/leivurui-${project.leivurui_version}+${project.minecraft_version}.jar")
+	localRuntime files("libs/leivurui-${project.leivurui_version}+${project.minecraft_version}.jar")
+
+	testImplementation platform("org.junit:junit-bom:5.11.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
 processResources {
@@ -60,40 +61,6 @@ jar {
 	}
 }
 
-publisher {
-	apiKeys {
-		modrinth System.getenv("MODRINTH_TOKEN")
-		curseforge System.getenv("CURSE_TOKEN")
-		github System.getenv("GITHUB_TOKEN")
-	}
-
-	setCurseID("279429")
-	setModrinthID("2i7tg1Wv")
-	setVersionType("release")
-	setVersion("mc${project.minecraft_version}-v${project.mod_version}")
-	setDisplayName("v${project.mod_version} (Minecraft ${project.minecraft_version})")
-	setChangelog(file("CHANGELOG.md"))
-	setGameVersions("26.3")
-	setLoaders("fabric")
-	setCurseEnvironment("client")
-	setArtifact(jar)
-	setDisableMalwareScanner(true) // Disable the built in Fractureizer scanner
-	setJavaVersions([JavaVersion.VERSION_25]) // Currently only used by CurseForge
-	github {
-		repo("emonadeo/autorun")
-		displayName("v${project.mod_version} (Minecraft ${project.minecraft_version})")
-		tag("mc${project.minecraft_version}-v${project.mod_version}")
-		createTag(true)
-		createRelease(true)
-	}
-	curseDepends {
-		required("fabric-api")
-		optional("modmenu")
-		optional("cloth-config")
-	}
-	modrinthDepends {
-		required("fabric-api")
-		optional("modmenu")
-		optional("cloth-config")
-	}
+test {
+	useJUnitPlatform()
 }

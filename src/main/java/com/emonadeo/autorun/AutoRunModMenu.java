@@ -1,72 +1,64 @@
 package com.emonadeo.autorun;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 
-import me.shedaniel.clothconfig2.api.ConfigBuilder;
-import me.shedaniel.clothconfig2.api.ConfigCategory;
-import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import dev.leivur.ui.config.ConfigBuilder;
+import dev.leivur.ui.config.ModMenuSupport;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class AutoRunModMenu implements ModMenuApi, ConfigScreenFactory<Screen> {
+public class AutoRunModMenu implements ModMenuApi {
+
+	private static final String K = "config." + AutoRunMod.MODID + ".";
 
 	@Override
-	public ConfigScreenFactory<Screen> getModConfigScreenFactory() {
-		return this;
+	public ConfigScreenFactory<?> getModConfigScreenFactory() {
+		return ModMenuSupport.factory(AutoRunModMenu::screen);
 	}
 
-	@Override
-	public Screen create(Screen screen) {
-		ConfigBuilder builder = ConfigBuilder.create()
-				.setParentScreen(screen)
-				.setTitle(Component.translatable("title." + AutoRunMod.MODID + ".config"));
+	public static Screen screen(Screen parent) {
+		return ConfigBuilder.create(Component.translatable("title." + AutoRunMod.MODID + ".config"))
+				.onSave(() -> AutoRunMod.saveConfig(AutoRunMod.CFG_FILE))
+				.section(Component.translatable(K + "general").getString())
+				.key(Component.translatable("key." + AutoRunMod.MODID + ".toggle"),
+						AutoRunModMenu::currentKey,
+						AutoRunModMenu::bindKey,
+						AutoRunMod.toggleAutoRunKey.getDefaultKey(), null)
+				.tooltip(Component.translatable(K + "key.description"))
+				.toggle(Component.translatable(K + "doubleTap"), () -> AutoRunMod.configDoubleTap,
+						v -> AutoRunMod.configDoubleTap = v, true)
+				.tooltip(Component.translatable(K + "doubleTap.description"))
+				.integer(Component.translatable(K + "doubleTapMs"), () -> AutoRunMod.configDoubleTapMs,
+						v -> AutoRunMod.configDoubleTapMs = v, 300, 100, 600)
+				.tooltip(Component.translatable(K + "doubleTapMs.description"))
+				.toggle(Component.translatable(K + "alwaysSprint"), () -> AutoRunMod.configSprint,
+						v -> AutoRunMod.configSprint = v, false)
+				.tooltip(Component.translatable(K + "alwaysSprint.description"))
+				.toggle(Component.translatable(K + "persistAutoRun"), () -> AutoRunMod.configPersistAutoRun,
+						v -> AutoRunMod.configPersistAutoRun = v, false)
+				.tooltip(Component.translatable(K + "persistAutoRun.description"))
+				.toggle(Component.translatable(K + "showMessage"), () -> AutoRunMod.configShowMessage,
+						v -> AutoRunMod.configShowMessage = v, true)
+				.tooltip(Component.translatable(K + "showMessage.description"))
+				.toggle(Component.translatable("options.autoJump"), () -> AutoRunMod.configAutoJump,
+						v -> AutoRunMod.configAutoJump = v, true)
+				.tooltip(Component.translatable(K + "autoJump.description"))
+				.build(parent);
+	}
 
-		ConfigEntryBuilder entryBuilder = builder.entryBuilder();
-		ConfigCategory general = builder
-				.getOrCreateCategory(Component.translatable("config." + AutoRunMod.MODID + ".general"));
+	private static InputConstants.Key currentKey() {
+		return InputConstants.getKey(AutoRunMod.toggleAutoRunKey.saveString());
+	}
 
-		// Always Sprint
-		general.addEntry(entryBuilder
-				.startBooleanToggle(
-						Component.translatable("config." + AutoRunMod.MODID + ".alwaysSprint"),
-						AutoRunMod.configSprint)
-				.setDefaultValue(false)
-				.setTooltip(Component.translatable("config." + AutoRunMod.MODID + ".alwaysSprint.description"))
-				.setSaveConsumer((value) -> AutoRunMod.configSprint = value)
-				.build());
-
-		// Persist Auto-Run
-		general.addEntry(entryBuilder
-				.startBooleanToggle(
-						Component.translatable("config." + AutoRunMod.MODID + ".persistAutoRun"),
-						AutoRunMod.configPersistAutoRun)
-				.setDefaultValue(false)
-				.setTooltip(Component.translatable("config." + AutoRunMod.MODID + ".persistAutoRun.description"))
-				.setSaveConsumer((value) -> AutoRunMod.configPersistAutoRun = value)
-				.build());
-
-		// Show Message
-		general.addEntry(entryBuilder
-				.startBooleanToggle(
-						Component.translatable("config." + AutoRunMod.MODID + ".showMessage"),
-						AutoRunMod.configShowMessage)
-				.setDefaultValue(true)
-				.setTooltip(Component.translatable("config." + AutoRunMod.MODID + ".showMessage.description"))
-				.setSaveConsumer((value) -> AutoRunMod.configShowMessage = value)
-				.build());
-
-		// Toggle Auto-Jump
-		general.addEntry(entryBuilder
-				.startBooleanToggle(Component.translatable("options.autoJump"), AutoRunMod.configAutoJump)
-				.setDefaultValue(true)
-				.setTooltip(Component.translatable("config." + AutoRunMod.MODID + ".autoJump.description"))
-				.setSaveConsumer((value) -> AutoRunMod.configAutoJump = value)
-				.build());
-
-		return builder.setSavingRunnable(() -> {
-			AutoRunMod.saveConfig(AutoRunMod.CFG_FILE);
-			AutoRunMod.loadConfig(AutoRunMod.CFG_FILE);
-		}).build();
+	/** Rebinds the same KeyMapping the Controls screen edits, so both always agree. */
+	private static void bindKey(InputConstants.Key key) {
+		KeyMapping mapping = AutoRunMod.toggleAutoRunKey;
+		mapping.setKey(key);
+		KeyMapping.resetMapping();
+		Minecraft.getInstance().options.save();
 	}
 }

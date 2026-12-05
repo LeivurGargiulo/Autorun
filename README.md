@@ -6,22 +6,19 @@
 
 Hands-free walking and sprinting in Minecraft
 
+> Fork of [Emonadeo/autorun](https://github.com/Emonadeo/autorun) (CC0). Adds a settings screen built on [LeivurUI](https://github.com/LeivurGargiulo/LeivurUI) (replaces Cloth Config) and **double-tap activation** with a configurable key and tap window.
+
 ## Installation
 
-You can download the Auto-Run mod on [GitHub](https://github.com/Emonadeo/autorun/releases), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/autorun-fabric) or [Modrinth](https://modrinth.com/mod/autorun).
-
-See <https://docs.fabricmc.net/players/installing-mods> on how to install mods.
+Download the jar from the [releases](https://github.com/LeivurGargiulo/Autorun/releases) or build it yourself. See <https://docs.fabricmc.net/players/installing-mods> on how to install mods.
 
 ### Dependencies
 
-Install these mods alongside Auto-Run.
-
 - [Fabric API](https://modrinth.com/mod/fabric-api) is **required**
-- [Mod Menu](https://modrinth.com/mod/modmenu) and [Cloth Config API](https://modrinth.com/mod/cloth-config) are **optional**
+- [LeivurUI](https://github.com/LeivurGargiulo/LeivurUI) 0.2.0 or newer is **required** (settings screen)
+- [Mod Menu](https://modrinth.com/mod/modmenu) is **optional**: it adds the settings button
 
-> [!IMPORTANT]
-> If you install Mod Menu you **must** also install Cloth Config API.
-> Otherwise the game will crash if you try to configure Auto-Run.
+To build from source, put `leivurui-<version>+26.3.jar` (built from the LeivurUI repo) in `libs/`.
 
 ### Cross-version support
 
@@ -36,12 +33,9 @@ In that case please create a [GitHub Issue](https://github.com/emonadeo/autorun/
 
 ## Usage
 
-Press <kbd>V</kbd> to toggle Auto-Run.
-If you hold a specific direction during activation, it will in that direction.
-You can also hit the sprint key to sprint while auto-walking.
+Tap <kbd>V</kbd> twice quickly to start Auto-Run; one tap stops it. If you hold a direction while it activates, it runs in that direction. Hit the sprint key to sprint while auto-walking.
 
-This keybind can be customized in the controls options.
-
+Settings (Mod Menu, Auto-Run): the key (same binding as in Controls), double tap on/off (off = one press toggles, like upstream), the tap window in milliseconds (default 300), always sprint, persist, message and auto-jump.
 
 > [!NOTE]
 > In `mc26.1-v1.5.0` and before the default key was <kbd>O</kbd>.

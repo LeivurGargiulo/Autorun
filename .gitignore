@@ -36,3 +36,6 @@ replay_*.log
 # macos
 
 *.DS_Store
+
+# LeivurUI jar for compiling (copy it from the LeivurUI build, not committed)
+/libs/

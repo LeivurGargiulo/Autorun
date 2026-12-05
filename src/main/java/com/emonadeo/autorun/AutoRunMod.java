@@ -29,6 +29,8 @@ public class AutoRunMod implements ClientModInitializer {
 	public static boolean configPersistAutoRun = false;
 	public static boolean configShowMessage = true;
 	public static boolean configSprint = false;
+	public static boolean configDoubleTap = true;
+	public static int configDoubleTapMs = 300;
 
 	public static boolean overrideForward = false;
 	public static boolean overrideBackward = false;
@@ -46,7 +48,9 @@ public class AutoRunMod implements ClientModInitializer {
 	 */
 	private static boolean activating = false;
 
-	private static KeyMapping toggleAutoRunKey;
+	private static final DoubleTap doubleTap = new DoubleTap();
+
+	public static KeyMapping toggleAutoRunKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -66,8 +70,10 @@ public class AutoRunMod implements ClientModInitializer {
 					continue;
 				}
 				if (isAutoRunActive()) {
+					// One tap is enough to stop, even in double-tap mode
+					doubleTap.reset();
 					deactivateAutoRun(client);
-				} else {
+				} else if (!configDoubleTap || doubleTap.press(System.currentTimeMillis(), configDoubleTapMs)) {
 					activateAutoRun(client);
 					activating = true;
 				}
@@ -161,6 +167,14 @@ public class AutoRunMod implements ClientModInitializer {
 		}
 	}
 
+	private static int parseWindow(String raw) {
+		try {
+			return Math.max(100, Math.min(600, Integer.parseInt(raw.trim())));
+		} catch (RuntimeException e) {
+			return 300;
+		}
+	}
+
 	public static void loadConfig(File file) {
 		try {
 			Properties cfg = new Properties();
@@ -172,6 +186,8 @@ public class AutoRunMod implements ClientModInitializer {
 			configPersistAutoRun = Boolean.parseBoolean(cfg.getProperty("persistAutoRun", "false"));
 			configShowMessage = Boolean.parseBoolean(cfg.getProperty("showMessage", "true"));
 			configAutoJump = Boolean.parseBoolean(cfg.getProperty("autoJump", "true"));
+			configDoubleTap = Boolean.parseBoolean(cfg.getProperty("doubleTap", "true"));
+			configDoubleTapMs = parseWindow(cfg.getProperty("doubleTapMs"));
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -184,6 +200,8 @@ public class AutoRunMod implements ClientModInitializer {
 			fos.write(("persistAutoRun=" + configPersistAutoRun + "\n").getBytes());
 			fos.write(("showMessage=" + configShowMessage + "\n").getBytes());
 			fos.write(("autoJump=" + configAutoJump + "\n").getBytes());
+			fos.write(("doubleTap=" + configDoubleTap + "\n").getBytes());
+			fos.write(("doubleTapMs=" + configDoubleTapMs + "\n").getBytes());
 			fos.close();
 		} catch (IOException e) {
 			e.printStackTrace();

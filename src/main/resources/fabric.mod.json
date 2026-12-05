@@ -3,15 +3,15 @@
 	"id": "autorun",
 	"name": "Auto-Run",
 	"version": "${mod_version}",
-	"description": "Hands-free walking and sprinting",
+	"description": "Hands-free walking and sprinting. Fork with a LeivurUI settings screen and double-tap activation.\n\nReport issues to: https://github.com/LeivurGargiulo/Autorun/issues",
 	"environment": "client",
 	"license": "CC0-1.0",
 	"icon": "assets/autorun/icon.png",
-	"authors": ["Emonadeo"],
+	"authors": ["Emonadeo", "LeivurGargiulo"],
 	"contact": {
-		"homepage": "https://modrinth.com/mod/autorun",
-		"sources": "https://github.com/Emonadeo/autorun",
-		"issues": "https://github.com/Emonadeo/autorun/issues"
+		"homepage": "https://github.com/LeivurGargiulo/Autorun",
+		"sources": "https://github.com/LeivurGargiulo/Autorun",
+		"issues": "https://github.com/LeivurGargiulo/Autorun/issues"
 	},
 	"entrypoints": {
 		"client": ["com.emonadeo.autorun.AutoRunMod"],
@@ -20,11 +20,11 @@
 	"mixins": ["autorun.mixins.json"],
 	"depends": {
 		"fabric-api": "*",
+		"leivurui": ">=0.2.0",
 		"fabricloader": ">=0.18.4",
 		"minecraft": ">=26.3"
 	},
 	"suggests": {
-		"modmenu": ">=18",
-		"cloth-config": ">=21"
+		"modmenu": ">=18"
 	}
 }
